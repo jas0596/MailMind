@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMind — Analytics Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">✨</span>
+                <span class="brand-name">MailMind</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="overview">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
+                </a>
+                <a href="#" class="nav-item" data-tab="actions">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    Action Center
+                </a>
+                <a href="#" class="nav-item" data-tab="deadlines">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Deadlines
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img id="user-avatar" src="" alt="Avatar" class="avatar">
+                    <div class="user-details">
+                        <span id="user-name" class="name">User Name</span>
+                        <span id="user-email" class="email">user@email.com</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── Main Content ── -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title-area">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="subtitle">Real-time email intelligence & productivity tracking</p>
+                </div>
+                <div class="actions">
+                    <button id="btn-sync" class="btn btn-secondary">
+                        <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18"/></svg>
+                        Sync Data
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- ── Overview Tab ── -->
+                <div id="tab-overview" class="tab-pane active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Emails Analyzed</span>
+                                <span class="stat-icon icon-blue">📧</span>
+                            </div>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-desc">All-time processed messages</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">High Priority</span>
+                                <span class="stat-icon icon-red">⚡</span>
+                            </div>
+                            <div class="stat-value text-red" id="stat-high-priority">0</div>
+                            <div class="stat-desc">Emails requiring immediate focus</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Pending Actions</span>
+                                <span class="stat-icon icon-yellow">✅</span>
+                            </div>
+                            <div class="stat-value text-yellow" id="stat-pending-actions">0</div>
+                            <div class="stat-desc">Uncompleted checklist tasks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Active Deadlines</span>
+                                <span class="stat-icon icon-purple">📅</span>
+                            </div>
+                            <div class="stat-value text-purple" id="stat-deadlines">0</div>
+                            <div class="stat-desc">Tracked due dates remaining</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <!-- Email Volume Chart -->
+                        <div class="chart-card large">
+                            <h3 class="chart-title">Email Priority Trends (Last 30 Days)</h3>
+                            <div class="chart-container">
+                                <div id="volume-chart" class="volume-chart">
+                                    <!-- Dynamic bars rendered here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Category Distribution -->
+                        <div class="chart-card">
+                            <h3 class="chart-title">Category Distribution</h3>
+                            <div class="chart-container">
+                                <div id="category-distribution" class="category-distribution">
+                                    <!-- Category bars list -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dual List Grid -->
+                    <div class="lists-grid">
+                        <!-- Action Items -->
+                        <div class="list-card">
+                            <div class="card-header-row">
+                                <h3 class="chart-title">Top Urgent Actions</h3>
+                                <a href="#" class="view-all-link" data-tab-go="actions">View All</a>
+                            </div>
+                            <div id="urgent-actions-list" class="list-content">
+                                <div class="list-empty">No pending actions</div>
+                            </div>
+                        </div>
+
+                        <!-- Deadlines -->
+                        <div class="list-card">
+                            <div class="card-header-row">
+                                <h3 class="chart-title">Upcoming Deadlines</h3>
+                                <a href="#" class="view-all-link" data-tab-go="deadlines">View All</a>
+                            </div>
+                            <div id="upcoming-deadlines-list" class="list-content">
+                                <div class="list-empty">No upcoming deadlines</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Action Center Tab ── -->
+                <div id="tab-actions" class="tab-pane">
+                    <div class="tab-card">
+                        <h3 class="chart-title">All Action Items</h3>
+                        <div id="action-items-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40px">Status</th>
+                                        <th>Action Description</th>
+                                        <th>Source Email</th>
+                                        <th>Sender</th>
+                                        <th width="120px">Priority</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="actions-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Deadlines Tab ── -->
+                <div id="tab-deadlines" class="tab-pane">
+                    <div class="tab-card">
+                        <h3 class="chart-title">All Upcoming Deadlines</h3>
+                        <div id="deadlines-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Deadline Date</th>
+                                        <th>Details</th>
+                                        <th>Source Email</th>
+                                        <th>Sender</th>
+                                        <th width="150px">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="deadlines-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="dashboard.js"></script>
+</body>
+</html>

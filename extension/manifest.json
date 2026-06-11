@@ -1,0 +1,51 @@
+{
+    "manifest_version": 3,
+    "name": "MailMind",
+    "version": "1.0.0",
+    "description": "AI-powered email intelligence for Gmail — categorize, prioritize, and never miss what matters.",
+    "permissions": [
+        "identity",
+        "storage",
+        "sidePanel",
+        "activeTab"
+    ],
+    "host_permissions": [
+        "https://mail.google.com/*",
+        "http://localhost:8000/*"
+    ],
+    "oauth2": {
+        "client_id": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+        "scopes": [
+            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/userinfo.email",
+            "https://www.googleapis.com/auth/userinfo.profile"
+        ]
+    },
+    "background": {
+        "service_worker": "background/service-worker.js"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://mail.google.com/*"],
+            "js": ["content/gmail-extractor.js"],
+            "run_at": "document_idle"
+        }
+    ],
+    "side_panel": {
+        "default_path": "sidepanel/sidepanel.html"
+    },
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "32": "icons/icon32.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    }
+}

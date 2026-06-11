@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+venv/
+.venv/
+
+# Databases
+*.db
+
+# Model cache
+backend/models/cache/
+
+# FAISS indexes
+backend/faiss_indexes/
+
+# Processed datasets
+data/processed/
+
+# VS Code
+.vscode/

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMind Popup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0D0F14;
+            --card: #1A1F2E;
+            --text: #F0F2F5;
+            --text-muted: #8B95A5;
+            --accent: #7C8CF8;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            width: 240px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .logo {
+            font-size: 32px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 10px rgba(124, 140, 248, 0.4));
+        }
+        h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            background: linear-gradient(135deg, #7C8CF8, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: 0 0 16px 0;
+            line-height: 1.4;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">✨</div>
+    <h1>MailMind</h1>
+    <p>AI-Powered Gmail Intelligence Chrome Extension</p>
+    <button class="btn" id="btn-open-panel">Open Side Panel</button>
+
+    <script>
+        document.getElementById("btn-open-panel").addEventListener("click", async () => {
+            // Open side panel in the active window
+            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (tab) {
+                chrome.sidePanel.open({ tabId: tab.id });
+            }
+            window.close();
+        });
+    </script>
+</body>
+</html>
