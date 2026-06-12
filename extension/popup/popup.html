@@ -72,7 +72,7 @@
 <body>
     <div class="logo">✨</div>
     <h1>MailMind</h1>
-    <p>AI-Powered Gmail Intelligence Chrome Extension</p>
+    <p>AI Email Intelligence for Gmail, Outlook & Yahoo</p>
     <button class="btn" id="btn-open-panel">Open Side Panel</button>
 
     <script>
@@ -82,6 +82,8 @@
             if (tab) {
                 chrome.sidePanel.open({ tabId: tab.id });
             }
+            // Send a sync trigger message to background worker
+            chrome.runtime.sendMessage({ type: "MAILMIND_TRIGGER_SYNC" }).catch(() => {});
             window.close();
         });
     </script>

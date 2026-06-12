@@ -13,7 +13,8 @@ class EmailService:
         # Check database cache first
         cached = db.query(EmailAnalysis).filter(
             EmailAnalysis.user_id == user_id,
-            EmailAnalysis.gmail_message_id == email_data.gmail_message_id
+            EmailAnalysis.message_id == email_data.message_id,
+            EmailAnalysis.email_provider == email_data.provider
         ).first()
         
         if cached:
@@ -32,7 +33,8 @@ class EmailService:
         # Map to database model
         analysis = EmailAnalysis(
             user_id=user_id,
-            gmail_message_id=email_data.gmail_message_id,
+            message_id=email_data.message_id,
+            email_provider=email_data.provider,
             subject=email_data.subject,
             sender_email=email_data.sender_email,
             sender_name=email_data.sender_name,
@@ -78,10 +80,11 @@ class EmailService:
 
         return analysis
 
-    async def get_cached_analysis(self, db: Session, user_id: str, gmail_message_id: str) -> EmailAnalysis:
+    async def get_cached_analysis(self, db: Session, user_id: str, message_id: str, provider: str = "GMAIL") -> EmailAnalysis:
         return db.query(EmailAnalysis).filter(
             EmailAnalysis.user_id == user_id,
-            EmailAnalysis.gmail_message_id == gmail_message_id
+            EmailAnalysis.message_id == message_id,
+            EmailAnalysis.email_provider == provider
         ).first()
 
 email_service = EmailService()

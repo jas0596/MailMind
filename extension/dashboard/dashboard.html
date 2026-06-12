@@ -23,6 +23,10 @@
                     <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                     Overview
                 </a>
+                <a href="#" class="nav-item" data-tab="categories">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    Categories
+                </a>
                 <a href="#" class="nav-item" data-tab="actions">
                     <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     Action Center
@@ -142,6 +146,32 @@
                             </div>
                             <div id="upcoming-deadlines-list" class="list-content">
                                 <div class="list-empty">No upcoming deadlines</div>
+                            </div>
+                        </div>
+                </div>
+
+                <!-- ── Categories Tab ── -->
+                <div id="tab-categories" class="tab-pane">
+                    <div class="tab-card">
+                        <div class="categories-container" style="display: flex; gap: 20px;">
+                            <div class="categories-sidebar" id="categories-tabs" style="width: 200px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid var(--border); padding-right: 16px;">
+                                <!-- Dynamic category selection tabs -->
+                            </div>
+                            <div class="categories-content" style="flex: 1;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Email Subject</th>
+                                            <th>Sender</th>
+                                            <th width="100px">Priority</th>
+                                            <th width="100px">Provider</th>
+                                            <th width="100px">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categories-table-body">
+                                        <!-- Dynamic rows for selected category -->
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>

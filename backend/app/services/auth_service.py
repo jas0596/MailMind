@@ -17,9 +17,18 @@ class AuthService:
         if is_mock:
             # Generate mock user profile
             email = "jasmitha.lokesh@mailmind.dev"
-            name = "Jasmitha Lokesh"
+            if google_token.startswith("mock_email:"):
+                email = google_token.split("mock_email:", 1)[1]
+            
+            # Formulate name from email: e.g. "jasmitha.lokesh" -> "Jasmitha Lokesh"
+            if "@" in email:
+                local_part = email.split("@")[0]
+                name = " ".join([part.capitalize() for part in local_part.replace(".", " ").replace("_", " ").split()])
+            else:
+                name = "Jasmitha Lokesh"
+                
             picture_url = "https://lh3.googleusercontent.com/a/default-user=s80-c"
-            google_id = "mock_google_id_12345"
+            google_id = f"mock_google_id_{email}"
         else:
             # Real Google validation
             try:

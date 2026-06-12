@@ -10,7 +10,8 @@ class EmailAnalysis(Base):
 
     id = Column(PortableUUID(), primary_key=True, default=uuid.uuid4)
     user_id = Column(PortableUUID(), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    gmail_message_id = Column(String(255), nullable=False, index=True)
+    message_id = Column(String(255), nullable=False, index=True)
+    email_provider = Column(String(50), nullable=False, default="GMAIL")
     
     subject = Column(Text, nullable=True)
     sender_email = Column(String(255), nullable=True)
@@ -41,7 +42,7 @@ class EmailAnalysis(Base):
 
     # Constraints
     __table_args__ = (
-        UniqueConstraint('user_id', 'gmail_message_id', name='uq_user_gmail_msg'),
+        UniqueConstraint('user_id', 'message_id', 'email_provider', name='uq_user_message_provider'),
     )
 
     user = relationship("User", back_populates="analyses")

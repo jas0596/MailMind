@@ -50,7 +50,9 @@ class ApiClient {
      */
     async analyzeEmail(emailData) {
         // Check cache first
-        const cached = await this._getCachedAnalysis(emailData.gmail_message_id);
+        const provider = emailData.provider || "GMAIL";
+        const msgId = emailData.message_id || emailData.gmail_message_id;
+        const cached = await this._getCachedAnalysis(msgId, provider);
         if (cached) return cached;
 
         const result = await this._request(API_ENDPOINTS.ANALYZE, {
@@ -59,7 +61,7 @@ class ApiClient {
         });
 
         // Cache the result
-        await this._cacheAnalysis(emailData.gmail_message_id, result.data);
+        await this._cacheAnalysis(msgId, provider, result.data);
 
         return result.data;
     }
@@ -78,14 +80,15 @@ class ApiClient {
     }
 
     /**
-     * Get a previously cached analysis by Gmail message ID.
-     * @param {string} gmailMessageId
+     * Get a previously cached analysis by message ID and provider.
+     * @param {string} messageId
+     * @param {string} provider
      * @returns {Promise<object|null>}
      */
-    async getAnalysis(gmailMessageId) {
+    async getAnalysis(messageId, provider = "GMAIL") {
         try {
             const result = await this._request(
-                `${API_ENDPOINTS.ANALYZE}/${encodeURIComponent(gmailMessageId)}`
+                `${API_ENDPOINTS.ANALYZE}/${encodeURIComponent(provider)}/${encodeURIComponent(messageId)}`
             );
             return result.data;
         } catch {
@@ -156,11 +159,12 @@ class ApiClient {
 
     // ── Cache Helpers ──────────────────────────────────────────────
 
-    async _getCachedAnalysis(gmailMessageId) {
+    async _getCachedAnalysis(messageId, provider = "GMAIL") {
         try {
             const stored = await chrome.storage.local.get(STORAGE_KEYS.ANALYSIS_CACHE);
             const cache = stored[STORAGE_KEYS.ANALYSIS_CACHE] || {};
-            const entry = cache[gmailMessageId];
+            const cacheKey = `${provider}_${messageId}`;
+            const entry = cache[cacheKey] || cache[messageId];
 
             if (entry && Date.now() - entry.timestamp < CACHE_TTL_MS) {
                 return entry.data;
@@ -172,10 +176,11 @@ class ApiClient {
         }
     }
 
-    async _cacheAnalysis(gmailMessageId, data) {
+    async _cacheAnalysis(messageId, provider, data) {
         try {
             const stored = await chrome.storage.local.get(STORAGE_KEYS.ANALYSIS_CACHE);
             const cache = stored[STORAGE_KEYS.ANALYSIS_CACHE] || {};
+            const cacheKey = `${provider}_${messageId}`;
 
             // Evict old entries (keep last 200)
             const keys = Object.keys(cache);
@@ -186,7 +191,7 @@ class ApiClient {
                 }
             }
 
-            cache[gmailMessageId] = { data, timestamp: Date.now() };
+            cache[cacheKey] = { data, timestamp: Date.now() };
             await chrome.storage.local.set({ [STORAGE_KEYS.ANALYSIS_CACHE]: cache });
         } catch (e) {
             console.warn("[MailMind] Cache write failed:", e);

@@ -13,7 +13,9 @@ router = APIRouter(prefix="/analyze", tags=["analyze"])
 def map_analysis_to_schema(analysis) -> AnalysisData:
     """Helper to convert ORM model to response schema format"""
     return AnalysisData(
-        gmail_message_id=analysis.gmail_message_id,
+        message_id=analysis.message_id,
+        gmail_message_id=analysis.message_id,  # For backward compatibility
+        provider=analysis.email_provider,
         category=analysis.category,
         subcategory=analysis.subcategory,
         priority_score=analysis.priority_score,
@@ -70,13 +72,14 @@ async def analyze_emails_batch(
             continue
     return results
 
-@router.get("/{gmail_msg_id}", response_model=AnalysisResponse)
+@router.get("/{provider}/{msg_id}", response_model=AnalysisResponse)
 async def get_cached_analysis(
-    gmail_msg_id: str,
+    provider: str,
+    msg_id: str,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    analysis = await email_service.get_cached_analysis(db, str(current_user.id), gmail_msg_id)
+    analysis = await email_service.get_cached_analysis(db, str(current_user.id), msg_id, provider.upper())
     if not analysis:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

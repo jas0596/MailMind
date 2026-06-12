@@ -17,7 +17,9 @@ class EntityInfo(BaseModel):
     locations: List[str] = []
 
 class AnalysisData(BaseModel):
-    gmail_message_id: str
+    message_id: str
+    gmail_message_id: Optional[str] = None  # For backward compatibility
+    provider: str = "GMAIL"
     category: str
     subcategory: Optional[str] = None
     priority_score: int

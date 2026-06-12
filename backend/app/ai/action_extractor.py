@@ -36,21 +36,30 @@ class ActionExtractor:
         if self._pipeline:
             try:
                 prompt = (
-                    f"Extract action items from this email. List each action as a short bullet point.\n\n"
-                    f"Email Subject: {subject}\n"
-                    f"Email Body: {body[:1000]}\n\n"
-                    f"Action items:"
+                    f"List the action items from this email as short bullet points (max 15 words each).\n\n"
+                    f"Subject: {subject}\n"
+                    f"Body: {body[:800]}\n\n"
+                    f"Action items (dash-separated):"
                 )
-                res = self._pipeline(prompt, max_length=128)
+                res = self._pipeline(
+                    prompt,
+                    max_new_tokens=80,
+                    repetition_penalty=2.5,
+                    no_repeat_ngram_size=4
+                )
                 output = res[0]["generated_text"]
                 # Parse lines starting with dashes, numbers, or bullets
                 items = []
                 for line in output.split("\n"):
                     cleaned = re.sub(r"^[\s\-\*•\d\.\)]+", "", line).strip()
+                    # Truncate to 15 words
+                    words = cleaned.split()
+                    if len(words) > 15:
+                        cleaned = " ".join(words[:15]) + "..."
                     if cleaned and len(cleaned) > 5:
                         items.append(cleaned)
                 if items:
-                    return items
+                    return items[:5]
             except Exception as e:
                 print(f"[ActionExtractor] Model inference error: {str(e)}")
 

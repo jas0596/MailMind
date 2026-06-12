@@ -16,10 +16,14 @@ class AuthManager {
      * Exchanges the Google token with our backend for a session token.
      * @returns {Promise<object>} User profile data
      */
-    async signIn() {
+    async signIn(devEmail = null) {
         try {
             // Step 1: Get Google OAuth token via Chrome identity
-            const googleToken = await this._getGoogleToken(true);
+            const googleToken = devEmail ? `mock_email:${devEmail}` : await this._getGoogleToken(true);
+
+            if (!googleToken) {
+                throw new Error("OAuth token not available. Please use Developer Sign In if local Google configuration is not set.");
+            }
 
             // Step 2: Exchange with backend
             const response = await fetch(API_ENDPOINTS.AUTH_GOOGLE, {
@@ -79,6 +83,7 @@ class AuthManager {
             STORAGE_KEYS.SESSION_TOKEN,
             STORAGE_KEYS.USER_PROFILE,
             STORAGE_KEYS.ANALYSIS_CACHE,
+            "mailmind_dev_email",
         ]);
     }
 
@@ -156,7 +161,23 @@ class AuthManager {
                             chrome.runtime.lastError.message +
                             "). Falling back to mock session for development."
                     );
-                    resolve("mock_developer_token");
+                    
+                    // Try to get Google Chrome Profile User Info first
+                    chrome.identity.getProfileUserInfo({ accountStatus: "ANY" }, (userInfo) => {
+                        if (userInfo && userInfo.email) {
+                            resolve(`mock_email:${userInfo.email}`);
+                        } else {
+                            // Try to get manually entered email from storage
+                            chrome.storage.local.get("mailmind_dev_email", (data) => {
+                                const storedEmail = data.mailmind_dev_email;
+                                if (storedEmail) {
+                                    resolve(`mock_email:${storedEmail}`);
+                                } else {
+                                    resolve(null);
+                                }
+                            });
+                        }
+                    });
                 } else {
                     resolve(token || "mock_developer_token");
                 }

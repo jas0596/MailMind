@@ -31,7 +31,7 @@ def test_authenticated_analyze_and_search(client, db_session):
     token = create_session_token(str(user.id))
     headers = {"Authorization": f"Bearer {token}"}
 
-    # 3. Call analyze endpoint
+    # 3. Call analyze endpoint with legacy gmail_message_id
     email_payload = {
         "gmail_message_id": "test_msg_987",
         "subject": "Interview Schedule Opportunity",
@@ -41,11 +41,31 @@ def test_authenticated_analyze_and_search(client, db_session):
         "timestamp": "2026-06-11T10:00:00Z"
     }
     response = client.post("/v1/analyze", json=email_payload, headers=headers)
-    assert response.status_code == 200
+    assert response.status_code == 200, response.json()
     data = response.json()["data"]
+    assert data["message_id"] == "test_msg_987"
     assert data["gmail_message_id"] == "test_msg_987"
+    assert data["provider"] == "GMAIL"
     assert data["category"] == "Meeting & Schedule"
     assert data["deadline"]["date"] == "2026-06-20"
+
+    # 3b. Call analyze endpoint with new message_id & OUTLOOK provider
+    outlook_payload = {
+        "message_id": "outlook_msg_555",
+        "provider": "OUTLOOK",
+        "subject": "Financial invoice review requested",
+        "sender_email": "billing@vendor.com",
+        "sender_name": "Vendor Billing",
+        "body": "Please find attached the invoice for your recent purchase. The due date is June 25, 2026.",
+        "timestamp": "2026-06-11T12:00:00Z"
+    }
+    response = client.post("/v1/analyze", json=outlook_payload, headers=headers)
+    assert response.status_code == 200
+    outlook_data = response.json()["data"]
+    assert outlook_data["message_id"] == "outlook_msg_555"
+    assert outlook_data["gmail_message_id"] == "outlook_msg_555"
+    assert outlook_data["provider"] == "OUTLOOK"
+    assert outlook_data["category"] in ["Financial", "Deadline & Reminder"]
 
     # 4. Search endpoint test
     search_payload = {

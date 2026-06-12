@@ -28,12 +28,15 @@ const elements = {
     
     actionsTableBody: document.getElementById("actions-table-body"),
     deadlinesTableBody: document.getElementById("deadlines-table-body"),
+    categoriesTabs: document.getElementById("categories-tabs"),
+    categoriesTableBody: document.getElementById("categories-table-body"),
 };
 
 // State
 let allEmails = [];
 let allActions = [];
 let allDeadlines = [];
+let selectedCategory = null;
 
 // Initialize
 async function init() {
@@ -46,6 +49,14 @@ async function init() {
             <svg class="btn-icon spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18"/></svg>
             Syncing...
         `;
+        // Trigger background sync, then load data
+        try {
+            await new Promise((resolve) => {
+                chrome.runtime.sendMessage({ type: "MAILMIND_TRIGGER_SYNC" }, (res) => {
+                    resolve();
+                });
+            });
+        } catch(e) {}
         await loadDashboardData();
         setTimeout(() => {
             elements.btnSync.innerHTML = `
@@ -77,6 +88,7 @@ function setupTabNavigation() {
             // Update title
             const titles = {
                 overview: "Dashboard Overview",
+                categories: "Email Categories",
                 actions: "Action Center",
                 deadlines: "Deadlines Tracking",
             };
@@ -161,6 +173,7 @@ async function loadDashboardData() {
         renderCharts();
         renderActions();
         renderDeadlines();
+        renderCategories();
     } catch (err) {
         console.error("Dashboard render failed:", err);
     }
@@ -312,7 +325,7 @@ function renderActions() {
             el.className = "dashboard-action-item";
             el.innerHTML = `
                 <div class="checkbox" data-msg="${action.gmail_message_id}" data-idx="${action.index}"></div>
-                <div class="text-wrap">
+                <div class="text-wrap" style="cursor: pointer;" title="Click to open email">
                     <div class="text">${escapeHtml(action.text)}</div>
                     <div class="meta">${escapeHtml(action.sender_name)} • ${escapeHtml(action.subject)}</div>
                 </div>
@@ -320,8 +333,18 @@ function renderActions() {
 
             // Checkbox event
             const checkbox = el.querySelector(".checkbox");
-            checkbox.addEventListener("click", () => {
+            checkbox.addEventListener("click", (e) => {
+                e.stopPropagation();
                 toggleActionState(action.gmail_message_id, action.index, checkbox, el.querySelector(".text"));
+            });
+
+            // Open Email event
+            el.querySelector(".text-wrap").addEventListener("click", () => {
+                const emailObj = allEmails.find(e => e.gmail_message_id === action.gmail_message_id);
+                chrome.runtime.sendMessage({
+                    type: "MAILMIND_OPEN_EMAIL",
+                    data: emailObj || { message_id: action.gmail_message_id, provider: "GMAIL" }
+                }).catch(() => {});
             });
 
             elements.urgentActionsList.appendChild(el);
@@ -342,7 +365,7 @@ function renderActions() {
                 <td>
                     <span class="text ${action.completed ? "completed" : ""}">${escapeHtml(action.text)}</span>
                 </td>
-                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <td class="clickable-email-link" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--text-accent); text-decoration: underline;" title="Click to open email">
                     ${escapeHtml(action.subject)}
                 </td>
                 <td>${escapeHtml(action.sender_name)}</td>
@@ -354,6 +377,14 @@ function renderActions() {
             const checkbox = row.querySelector(".checkbox");
             checkbox.addEventListener("click", () => {
                 toggleActionState(action.gmail_message_id, action.index, checkbox, row.querySelector(".text"));
+            });
+
+            row.querySelector(".clickable-email-link").addEventListener("click", () => {
+                const emailObj = allEmails.find(e => e.gmail_message_id === action.gmail_message_id);
+                chrome.runtime.sendMessage({
+                    type: "MAILMIND_OPEN_EMAIL",
+                    data: emailObj || { message_id: action.gmail_message_id, provider: "GMAIL" }
+                }).catch(() => {});
             });
 
             elements.actionsTableBody.appendChild(row);
@@ -427,6 +458,8 @@ function renderDeadlines() {
 
             const el = document.createElement("div");
             el.className = "dashboard-deadline-item";
+            el.style.cursor = "pointer";
+            el.title = "Click to open email";
             el.innerHTML = `
                 <div class="left">
                     <span class="subject">${escapeHtml(dl.subject)}</span>
@@ -437,6 +470,15 @@ function renderDeadlines() {
                     <span class="countdown ${colorClass}">${countdownText}</span>
                 </div>
             `;
+
+            el.addEventListener("click", () => {
+                const emailObj = allEmails.find(e => e.gmail_message_id === dl.gmail_message_id);
+                chrome.runtime.sendMessage({
+                    type: "MAILMIND_OPEN_EMAIL",
+                    data: emailObj || { message_id: dl.gmail_message_id, provider: "GMAIL" }
+                }).catch(() => {});
+            });
+
             elements.upcomingDeadlinesList.appendChild(el);
         });
     }
@@ -477,7 +519,7 @@ function renderDeadlines() {
             row.innerHTML = `
                 <td style="font-weight: 700;">${displayDate}</td>
                 <td>${escapeHtml(dl.text)}</td>
-                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <td class="clickable-email-link" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--text-accent); text-decoration: underline;" title="Click to open email">
                     ${escapeHtml(dl.subject)}
                 </td>
                 <td>${escapeHtml(dl.sender_name)}</td>
@@ -485,7 +527,119 @@ function renderDeadlines() {
                     <span class="${colorClass}">${statusText}</span>
                 </td>
             `;
+
+            row.querySelector(".clickable-email-link").addEventListener("click", () => {
+                const emailObj = allEmails.find(e => e.gmail_message_id === dl.gmail_message_id);
+                chrome.runtime.sendMessage({
+                    type: "MAILMIND_OPEN_EMAIL",
+                    data: emailObj || { message_id: dl.gmail_message_id, provider: "GMAIL" }
+                }).catch(() => {});
+            });
+
             elements.deadlinesTableBody.appendChild(row);
+        });
+    }
+}
+
+// Render Categories Tab
+function renderCategories() {
+    if (!elements.categoriesTabs || !elements.categoriesTableBody) return;
+
+    // 1. Group emails by category
+    const catGroups = {};
+    allEmails.forEach(email => {
+        const cat = email.category || "Updates & Notifications";
+        if (!catGroups[cat]) catGroups[cat] = [];
+        catGroups[cat].push(email);
+    });
+
+    // Determine all active/possible categories
+    const activeCategories = Object.keys(catGroups);
+    if (activeCategories.length === 0) {
+        elements.categoriesTabs.innerHTML = '<div style="color: var(--text-muted); font-size:12px;">No categories yet</div>';
+        elements.categoriesTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted)">No emails found</td></tr>';
+        return;
+    }
+
+    // Sort categories alphabetically
+    activeCategories.sort();
+
+    // If selectedCategory is not in activeCategories, pick the first one
+    if (!selectedCategory || !activeCategories.includes(selectedCategory)) {
+        selectedCategory = activeCategories[0];
+    }
+
+    // 2. Render sidebar tabs
+    elements.categoriesTabs.innerHTML = "";
+    activeCategories.forEach(cat => {
+        const count = catGroups[cat].length;
+        const tabBtn = document.createElement("button");
+        tabBtn.className = `filter-tab ${cat === selectedCategory ? "active" : ""}`;
+        tabBtn.style.cssText = `
+            background: none;
+            border: none;
+            color: ${cat === selectedCategory ? "var(--text-accent)" : "var(--text-secondary)"};
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 12px;
+            text-align: left;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: ${cat === selectedCategory ? "var(--bg-card)" : "transparent"};
+            transition: all 0.2s;
+        `;
+        tabBtn.innerHTML = `
+            <span>${cat}</span>
+            <span style="font-size:11px; opacity:0.8; padding: 1px 6px; border-radius:10px; background-color: var(--bg-elevated);">${count}</span>
+        `;
+        tabBtn.addEventListener("click", () => {
+            selectedCategory = cat;
+            renderCategories();
+        });
+        elements.categoriesTabs.appendChild(tabBtn);
+    });
+
+    // 3. Render table body for selectedCategory
+    elements.categoriesTableBody.innerHTML = "";
+    const emailsInCat = catGroups[selectedCategory] || [];
+    
+    // Sort by priority score descending
+    emailsInCat.sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0));
+
+    if (emailsInCat.length === 0) {
+        elements.categoriesTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted)">No emails in this category</td></tr>';
+    } else {
+        emailsInCat.forEach(email => {
+            const row = document.createElement("tr");
+            
+            // Truncate subject
+            const subject = (email.subject || "No Subject").substring(0, 60) + (email.subject && email.subject.length > 60 ? "..." : "");
+            const providerName = (email.provider || "GMAIL").toUpperCase();
+            
+            row.innerHTML = `
+                <td style="font-weight: 500;" title="${escapeHtml(email.subject)}">${escapeHtml(subject)}</td>
+                <td>${escapeHtml(email.sender_name || email.sender_email)}</td>
+                <td>
+                    <span class="prio-badge ${(email.priority_level || "Medium").toLowerCase()}">${email.priority_level || "Medium"} (${email.priority_score}%)</span>
+                </td>
+                <td style="font-size:11px; font-weight:700; opacity:0.8;">${providerName}</td>
+                <td>
+                    <button class="btn btn-secondary btn-open-email-dashboard" style="padding: 4px 8px; font-size:11px;">Open Email →</button>
+                </td>
+            `;
+
+            row.querySelector(".btn-open-email-dashboard").addEventListener("click", () => {
+                chrome.runtime.sendMessage({
+                    type: "MAILMIND_OPEN_EMAIL",
+                    data: email
+                }).catch(() => {});
+            });
+
+            elements.categoriesTableBody.appendChild(row);
         });
     }
 }
